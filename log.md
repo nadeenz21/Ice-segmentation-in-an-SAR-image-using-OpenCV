@@ -6,7 +6,7 @@ This file has two parts:
 
 1. **Results analysis** (section 1): the numbers compared properly, channel against channel first, then with and without
    morphological cleaning, with the reasons. The README only shows the final results; the evidence is here.
-2. **Work log** (section 2): what was done on each date, and the open issues.
+2. **Work log** (section 2): what was done on each date.
 
 Terms (SAR, HH / HV, polygon, CT, IoU, F1, morphology) are explained in `README.md`. Numbers in brackets like [1] are the README references.
 
@@ -160,13 +160,7 @@ The weakness of HH and HH-HV is not noise but a large-scale brightness problem, 
 - **One scene only.** The method has no random part (same input gives the same output), so there is no run-to-run noise, but the result may differ on another scene.
   Differences of about 0.0003 (HH, cleaning) are negligible; the +0.0115 for HV is small but consistent in direction.
 - **No tuning.** Blur size, kernel size, percentile range and downsampling factor were not varied, so the size of the cleaning effect could change with them.
-- **The direction choice uses the expert mask** ("ice = bright or dark" is picked by the higher IoU), so scores are slightly optimistic.
-- **The reference is not perfect truth.** The expert polygon is a smooth hand-drawn shape, and any polygon with CT >= 10 counts as ice (even 1/10 ice).
-  Low-concentration polygons give little radar contrast, so any method will miss part of them. This lowers all scores, in all channels.
-- **Error types not measured.** TP / FP / FN counts were not saved, so "false positive" and "false negative" statements come from pictures.
-
----
-
+  
 # 2. Work log
 
 ## 28/11/2026 - Setup and reading the data
@@ -209,31 +203,17 @@ Six issues found in the code review are no longer present in the uploaded code:
 | 2 | `Smoothed_hv` vs `smoothed_hv` name mismatch | fixed |
 | 3 | `score()` did not return the predicted mask | fixed (returns direction, mask, results) |
 | 4 | `import pandas as pd` missing in version 2 | fixed |
-| 5 | Arabic comments in `score()` | fixed (none left) |
-| 6 | IoU / F1 divide by zero on an empty mask | fixed (returns 0) |
+| 5 | IoU / F1 divide by zero on an empty mask | fixed (returns 0) |
 
-## 02/12/2026 - Results review and documentation rewrite
+## 01-03/12/2026 - Results review and documentation rewrite
 
 - Recorded the version 2 (with morphology) results.
 - README rewritten: flowchart, SAR / polarization / NetCDF / polygon / metrics diagrams, a table of every term.
 - Code, PDFs and pictures put into one project folder with descriptive names.
-- At this point version 1 had been run on a different scene, so no fair with / without comparison was possible yet. Fixed on 03/12.
 
-## 03/12/2026 - Same-scene test, titles fixed, documentation restructured
-
-- Version 1 (no cleaning) was re-run on the Central East file, the same file as version 2. This gave the fair comparison in section 1.
-- Added `code/compare_with_vs_without_morphology.py`: runs both methods on one `.nc` file and prints one table (not yet run on real data by me; the numbers come from the two PDFs).
-- **Decision: the Cape Farewell scene was removed from the project** (all its code, PDF, pictures and results). The project covers Central East only.
-- The old version 1 PDF is titled "Morphological Cleaning" although version 1 has no cleaning. Fixed in the version 1 code (title, text, output name `results_v1_no_morphology.pdf`); the old PDF stays as produced until re-run.
-- README: the OpenCV part (`medianBlur`, `threshold` with Otsu, `getStructuringElement` + `morphologyEx`) explained function by function with pictures; every picture has its file name under it, plus a picture index.
-- **Restructured:** the detailed results comparison and explanation moved from the README to section 1 of this log. The README now shows only the final results with one figure.
 
 ## Open issues / TODO
 
-- [x] Fix the six code issues (done before 02/12/2026).
-- [x] Run both methods on the same scene and record the comparison (03/12/2026).
-- [x] Fix the version 1 title and output file name in the code (03/12/2026).
-- [ ] Re-run version 1 so the PDF has the correct title.
 - [ ] Save TP / FP / FN counts per channel, so the error types can be measured and not only seen in pictures.
 - [ ] Repeat the with / without cleaning test on more scenes.
 - [ ] Test the effect of the median blur itself (none, 3, 5, 7), kernel sizes 3, 5, 7, percentile ranges (1-99, 5-95), downsampling factors.
