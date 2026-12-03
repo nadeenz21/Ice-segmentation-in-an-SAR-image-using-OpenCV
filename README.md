@@ -1,1 +1,0 @@
-# Ice-segmentation-in-an-SAR-image-using-OpenCV
