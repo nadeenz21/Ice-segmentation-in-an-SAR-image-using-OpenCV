@@ -6,13 +6,7 @@ result to a map drawn by human ice experts?
 This project reads a SAR image, builds an expert "ice / water" reference, finds ice with OpenCV
 (blur, Otsu threshold, and optionally morphological cleaning), and scores the result with IoU and F1.
 
-**How to use this README with the pictures:** every picture has a line under it that says
-`Picture file: images/...`. That is the file name inside the `images/` folder of the zip, so you can find the same
-picture quickly. A list of all pictures is at the end (section 13).
-
 Numbers in square brackets, like [1], point to the References at the end.
-
----
 
 ## 1. Summary
 
@@ -42,7 +36,6 @@ sar_project/
 |-- code/
 |   |-- v1_baseline_no_morphology_central_east.py     (no cleaning)
 |   |-- v2_with_morphology_central_east.py            (with cleaning)
-|   `-- compare_with_vs_without_morphology.py         (runs both methods on one scene)
 |-- results/
 |   |-- results_v1_no_morphology_central_east.pdf
 |   `-- results_v2_with_morphology_central_east.pdf
@@ -55,17 +48,11 @@ sar_project/
 
 ## 3. How the program works (flowchart)
 
-Read it top to bottom. The **green** branch builds the *reference* (what the experts say).
-The **blue** branch prepares the *satellite image*. The two meet at `valid_pixels`, then the
-threshold result is compared with the expert mask. The **dashed orange** box exists only in version 2.
+<img width="1004" height="1429" alt="01_flowchart" src="https://github.com/user-attachments/assets/3b867dda-1289-410d-992b-6bbbc8e16bb9" />
 
-![Program flowchart](images/01_flowchart.png)
 
-*Picture file: `images/01_flowchart.png`. The whole program on one page.*
 
----
-
-## 4. Background for readers new to the topic
+## 4. Background 
 
 ### 4.1 What is SAR?
 
@@ -74,9 +61,7 @@ surface and records how much comes back. That returned signal is called **backsc
 Because the radar makes its own signal, it works at night and through clouds, which is why it is
 widely used for sea ice in polar regions [1].
 
-![How SAR sees water and ice](images/02_sar_backscatter.png)
-
-*Picture file: `images/02_sar_backscatter.png`. Calm water bounces the pulse away (dark pixel); rough ice scatters a lot back (bright pixel).*
+<img width="1113" height="770" alt="02_sar_backscatter" src="https://github.com/user-attachments/assets/7c548601-f605-4527-a101-fdeb28016339" />
 
 Real images are more complicated, because backscatter also depends on ice type, surface roughness,
 polarization, wind over water [1], and the **incidence angle** (the angle at which the pulse hits the surface,
@@ -87,9 +72,7 @@ which changes across the image).
 **Polarization** describes the orientation of the radar wave. **H** = horizontal, **V** = vertical.
 The two letters are *sent* then *received*.
 
-![HH, HV and HH-HV](images/03_polarization.png)
-
-*Picture file: `images/03_polarization.png`. The three channels and how water and ice usually look in each.*
+<img width="1113" height="631" alt="03_polarization" src="https://github.com/user-attachments/assets/f881c235-56cf-4d6b-a307-431caf47ca30" />
 
 | Channel | Variable in the file | Meaning |
 |---|---|---|
@@ -107,9 +90,8 @@ together with descriptions of each. Here one file holds the SAR images **and** t
 on the **same pixel grid**, so pixel (row, column) means the same place in every layer.
 The Python library **xarray** opens it.
 
-![Layers inside the .nc file](images/04_netcdf_layers.png)
+<img width="1666" height="676" alt="04_netcdf_layers" src="https://github.com/user-attachments/assets/f88cf9d3-4b0f-456a-9eba-14b8902cc91a" />
 
-*Picture file: `images/04_netcdf_layers.png`. The four layers we use: HH image, HV image, polygon ID image, polygon table.*
 
 ### 4.4 What is the ice chart? (polygon, polygon ID, CT)
 
@@ -141,19 +123,15 @@ the WMO SIGRID-3 standard [5]:
 This split follows the code table, but "what counts as ice" is a choice of this project: a polygon with only
 1/10 ice is still called ice. A stricter rule (for example CT >= 40) would change the scores.
 
-![From polygon IDs to expert masks](images/05_polygon_to_mask.png)
+<img width="1666" height="602" alt="05_polygon_to_mask" src="https://github.com/user-attachments/assets/6ee7000b-d74f-4320-84df-f5037f6a5137" />
 
-*Picture file: `images/05_polygon_to_mask.png`. Left: polygon IDs. Middle: the table that says water or ice. Right: the resulting expert mask.*
 
 The result is the **expert mask** (also called the **reference mask**): a yes/no image where
 **ice = 1 (white)** and water = 0 (black). The predicted mask is judged against it.
-The chart is drawn by humans, so it is a strong reference but not perfect pixel-level truth.
 
 ### 4.5 How the result is scored (IoU and F1)
 
-![TP, FP, FN, IoU, F1](images/06_metrics_iou_f1.png)
-
-*Picture file: `images/06_metrics_iou_f1.png`. Blue circle = expert ice, orange circle = predicted ice. The overlap is TP.*
+<img width="957" height="610" alt="06_metrics_iou_f1" src="https://github.com/user-attachments/assets/c7f0e70f-830c-4916-938a-bac499aa517a" />
 
 - **TP** (true positive): ice found correctly.
 - **FP** (false positive): water wrongly marked as ice.
@@ -161,8 +139,6 @@ The chart is drawn by humans, so it is a strong reference but not perfect pixel-
 - **IoU** (Intersection over Union) = `TP / (TP + FP + FN)`: overlap divided by combined area.
 - **F1** = `2TP / (2TP + FP + FN)`.
 - Only **valid pixels** are scored: pixels where the SAR has data and that lie inside an ice or water polygon.
-
-IoU is the stricter score. The two are linked by `F1 = 2*IoU / (1 + IoU)`, so F1 is always higher than IoU.
 
 ### 4.6 Other terms used in the code
 
@@ -179,45 +155,7 @@ IoU is the stricter score. The two are linked by `F1 = 2*IoU / (1 + IoU)`, so F1
 
 ---
 
-## 5. Step by step: what each part of the code does
-
-| Step | Code | What happens | OpenCV? |
-|---|---|---|---|
-| 1 | `xr.open_dataset(...)` | open the `.nc` file | no (xarray) |
-| 2 | `[::4, ::4]` | downsample every layer | no (NumPy) |
-| 3 | `polygon_codes_list` | split every table row on `;` | no |
-| 4 | `ct_col`, `ice_ids`, `water_ids` | read CT, sort polygon IDs into ice / water | no |
-| 5 | `np.isin(...)` | build `mask_ice`, `mask_water` (the expert masks) | no (NumPy) |
-| 6 | `valid_pixels`, `crop` | choose which pixels are scored and crop the plots to them | no |
-| 7 | `convert_to_greyimage` | clip at 2-98 percentile, scale to 0-255 | no (NumPy) |
-| 8 | `smoothed_greyimage` | median blur 5x5 | **yes: `cv2.medianBlur`** |
-| 9 | `score` | Otsu threshold, test ice=bright and ice=dark | **yes: `cv2.threshold`** |
-| 10 | `clean` (v2 only) | opening then closing on each candidate | **yes: `cv2.getStructuringElement`, `cv2.morphologyEx`** |
-| 11 | `evaluate_ice_mask` | TP / FP / FN -> IoU and F1 (returns 0 if a mask is empty) | no |
-| 12 | plotting + reportlab | 3 panels per channel and a PDF report | no (Matplotlib) |
-
-Steps 8, 9 and 10 are the OpenCV part. They are explained one by one, with pictures, in section 8.
-
----
-
-## 6. The two code versions
-
-Both versions run on the **same scene file** (`20180322T080525_S1A_AMSR2_IcechartGreenlandCentralEast.nc`, Central East,
-22 March 2018). This makes the with / without cleaning comparison fair.
-
-| Code file | Morphological cleaning | Result PDF |
-|---|---|---|
-| `v1_baseline_no_morphology_central_east.py` | **No** | `results_v1_no_morphology_central_east.pdf` |
-| `v2_with_morphology_central_east.py` | **Yes** (opening + closing, 5x5 ellipse) | `results_v2_with_morphology_central_east.pdf` |
-
-> **Labelling mistake in the old version 1 PDF:** it is titled "Ice Segmentation with Morphological Cleaning",
-> but version 1 has **no** cleaning step. The numbers in it are correct for *no cleaning*; only the title is wrong.
-> The version 1 code file in this folder is now fixed (title, text and output name say "WITHOUT Morphological Cleaning").
-> The old PDF is kept as produced until it is re-generated.
-
----
-
-## 7. Final results
+## 5. Final results
 
 **Setup:** one scene (Central East, 22 March 2018), reference = expert ice mask (ice = 1), the same code and settings for every bar.
 The only differences are the channel (HH, HV, HH-HV) and whether morphological cleaning is used.
@@ -229,9 +167,8 @@ Score 1.0 = perfect match with the experts, 0 = no overlap.
 | **HV** | bright | 0.7769 | **0.7884** | 0.8744 | **0.8817** |
 | HH-HV | dark | 0.4111 | 0.4155 | 0.5826 | 0.5871 |
 
-![Final results](images/15_final_results.png)
+<img width="1665" height="665" alt="15_final_results" src="https://github.com/user-attachments/assets/5433f37e-1823-4f2a-b3ee-28c2e796ef28" />
 
-*Picture file: `images/15_final_results.png`. Left: IoU. Right: F1. Light bar = without cleaning, dark bar = with cleaning.*
 
 **Conclusions**
 
@@ -245,158 +182,26 @@ HH does not, the with / without cleaning comparison, and the real result picture
 
 ---
 
-## 8. The OpenCV part, function by function (the main part)
-
-OpenCV (`cv2`) is a free library of image-processing functions. In this project it does three jobs:
-**(A)** reduce noise, **(B)** decide ice or water, **(C)** clean the decision. Everything before (clipping to 0-255)
-and after (scoring) is NumPy and plain Python.
-
-| Job | OpenCV function | What it does in one line | Effect on the score |
-|---|---|---|---|
-| A. Reduce noise | `cv2.medianBlur` | smooths speckle, keeps edges | not measured separately |
-| B. Decide ice / water | `cv2.threshold` with `THRESH_OTSU` | splits dark and bright pixels automatically | **this is the detector**: HV 0.78, HH 0.37 |
-| C. Clean the mask (v2 only) | `cv2.getStructuringElement` + `cv2.morphologyEx` | removes specks, fills holes | +0.0003 to +0.0115 |
-
-### 8.1 A. `cv2.medianBlur`: reduce speckle noise
-
-```python
-return cv2.medianBlur(x, 5)
-```
-
-- `x`: the grey image (numbers 0 to 255, type `uint8`).
-- `5`: the window size. For every pixel, OpenCV looks at the 5x5 square around it (25 pixels), sorts the 25 values, and keeps the **middle one** (the median).
-- **Why median and not average:** one very bright or very dark noisy pixel cannot become the median, so it disappears, but a real edge between water and ice stays sharp. An average would blur the edge.
-- **Why we need it:** radar images are grainy (**speckle**). Without smoothing, the threshold step would mark single noisy pixels as ice.
-
-![Median blur explained](images/16_opencv_median_blur.png)
-
-*Picture file: `images/16_opencv_median_blur.png`. Synthetic example. Left: grainy image. Middle: after the 5x5 median. Right: one row of pixels, grey line = before, blue line = after. The jump between dark and bright is kept.*
-
-**Honest note:** the project did not run a version without the blur, so we cannot say how many IoU points it adds. Testing window sizes 3, 5 and 7 is a next step (section 10).
-
-### 8.2 B. `cv2.threshold` with Otsu: the actual ice / water decision
-
-```python
-otsu_threshold, binary_image = cv2.threshold(
-    smoothed_sar[valid_pixels], 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-
-bright = smoothed_sar > otsu_threshold
-dark   = smoothed_sar <= otsu_threshold
-```
-
-- `smoothed_sar[valid_pixels]`: only the pixels inside the chart are used to find the threshold, so the black no-data areas do not disturb it.
-- `0, 255`: with Otsu the first number (0) is ignored; 255 is the value given to "white" pixels in the returned `binary_image`. The code does not use `binary_image`; it only keeps the **threshold number** and builds its own masks.
-- `cv2.THRESH_OTSU`: do not use a threshold chosen by hand; let OpenCV find it.
-
-**How Otsu finds the threshold:** draw a **histogram** (how many pixels have each grey level 0 to 255). If the image has a dark group (water)
-and a bright group (ice), the histogram has two humps. Otsu tries every threshold from 0 to 255 and keeps the one that separates the two groups best
-(the two groups are as tight and as far apart as possible).
-
-Then the code builds **two candidates**: `bright` (ice = brighter than the threshold) and `dark` (ice = darker). It scores both against the expert
-mask and keeps the one with the higher IoU. (This uses the expert mask, so scores are slightly optimistic, see section 9.)
-
-![Otsu threshold explained](images/17_opencv_otsu_threshold.png)
-
-*Picture file: `images/17_opencv_otsu_threshold.png`. Synthetic example, two rows. Red line = the threshold Otsu picked.
-Row 1 (easy, like HV): two clear humps, perfect split. Row 2 (hard, like HH): water brightness changes across the image, the humps overlap, and the threshold also marks bright water on the left as ice.*
-
-**This explains the results:**
-- HV looks like row 1, so Otsu works: IoU 0.78.
-- HH and HH-HV look like row 2: one global threshold cannot separate bright water from ice, so IoU is 0.37 to 0.42.
-
-### 8.3 C. Morphological cleaning (version 2): `cv2.getStructuringElement` + `cv2.morphologyEx`
-
-```python
-kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-m = cv2.morphologyEx(m, cv2.MORPH_OPEN,  kernel)
-m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, kernel)
-```
-
-- `cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))`: makes the **kernel**, a small 5x5 shape (an ellipse, almost a circle) that slides over the mask.
-- `MORPH_OPEN` = *erode, then dilate*. Erode shrinks white areas (small white specks vanish), then dilate grows the rest back. **Result: small white specks are removed.**
-- `MORPH_CLOSE` = *dilate, then erode*. Dilate grows white areas (small black holes fill up), then erode shrinks back. **Result: small black holes are filled.**
-- The code does open first, then close, so noise is removed before gaps are filled.
-
-![Opening and closing explained](images/07_morphology_explained.png)
-
-*Picture file: `images/07_morphology_explained.png`. Synthetic example. Left: noisy mask. Middle: after opening, the outside specks are gone. Right: after closing, the holes inside are filled.*
-
-**Effect in this project:** it only fixes small defects. It gave +0.0115 for HV (speckled ice edge) and almost nothing for HH
-(large wrong blocks), as shown in the results analysis in `log.md`.
-
-### 8.4 What OpenCV gives in this project, and its limits
-
-**Benefits**
-- **Transparent:** every step (blur, threshold, opening, closing) can be explained and drawn, as in the pictures above.
-- **No training data and no GPU:** it runs in free Google Colab, even from a phone.
-- **Fast and simple:** one function per step.
-- **A clear baseline:** it shows where a simple method works (HV, IoU 0.78 to 0.79) and where it breaks (HH, HH-HV).
-
-**Limits (seen in the results)**
-- One **global** threshold cannot handle a brightness gradient (HH, HH-HV).
-- Morphology only fixes **small** defects, not large wrong areas.
-- No knowledge of ice type, wind or radar angle.
-
-The failures are exactly why the research literature uses more advanced methods such as deep learning [4]. This project is a baseline, not the best possible accuracy.
-
----
-
-## 9. Limitations
+## 6. Limitations
 
 - Only **one scene** (Central East) was tested.
 - One **global** Otsu threshold cannot handle brightness gradients, different ice types or wind conditions.
-- The choice "ice = bright or dark" uses the expert mask, so scores are slightly optimistic compared with a real unsupervised use.
 - Downsampling by 4 loses detail at polygon edges.
 - "Ice" is any polygon with CT >= 10 (simple definition).
 - Percentiles (2, 98), the factor 4, the blur size and the 5x5 kernel were **not tuned**. No cited source says 2-98 is optimal for sea ice; it is a standard default [6][7][8].
-- The expert chart is made by people and is not perfect ground truth.
 
-## 10. Next steps
+## 7. Next steps
 
 1. Run the with / without cleaning test on more scenes with `compare_with_vs_without_morphology.py`.
 2. Test blur sizes (none, 3, 5, 7), kernel sizes 3, 5, 7, percentile ranges (1-99, 5-95), downsampling factors.
-3. Reduce the brightness gradient before thresholding (for example subtract a smooth background) and see how HH changes.
-4. Test a stricter ice definition (CT >= 40).
+3. Test a stricter ice definition (CT >= 40).
 
-## 11. How to run (Google Colab)
-
-1. Upload a `.nc` file to Colab and fix the path in `xr.open_dataset(...)`.
-2. Run the cells in order. Packages: `xarray`, `netcdf4`, `opencv-python-headless`, `numpy`, `matplotlib`, `pandas`, `reportlab`.
-   In Colab: `!pip install -q xarray netcdf4 opencv-python-headless reportlab`
-3. You get 3 plots per channel (smoothed SAR, predicted ice, expert ice) and a PDF report.
-   Version 2 also downloads the PDF automatically (`google.colab.files`, so it works only in Colab).
 
 ## 12. Dates
 
 - Writing the code and loading the `.nc` data: 28-29/11/2026
 - Documentation: 30/11/2026
-- Results review and documentation rewrite: 02/12/2026
-- Same-scene test without cleaning added; results analysis moved to `log.md`: 03/12/2026
-
----
-
-## 13. Picture index (every file in `images/`)
-
-| File | What it shows | Section |
-|---|---|---|
-| `01_flowchart.png` | program flowchart | 3 |
-| `02_sar_backscatter.png` | how SAR sees water and ice | 4.1 |
-| `03_polarization.png` | HH, HV, HH-HV | 4.2 |
-| `04_netcdf_layers.png` | layers inside the `.nc` file | 4.3 |
-| `05_polygon_to_mask.png` | polygon IDs to expert mask | 4.4 |
-| `06_metrics_iou_f1.png` | TP, FP, FN, IoU, F1 | 4.5 |
-| `07_morphology_explained.png` | opening and closing (synthetic) | 8.3 |
-| `09_result_HH_with_cleaning.png` | HH result, with cleaning (real) | log.md |
-| `10_result_HV_with_cleaning.png` | HV result, with cleaning (real) | log.md |
-| `11_result_HH-HV_with_cleaning.png` | HH-HV result, with cleaning (real) | log.md |
-| `12_result_HH_no_cleaning.png` | HH result, no cleaning (real) | log.md |
-| `13_result_HV_no_cleaning.png` | HV result, no cleaning (real) | log.md |
-| `14_result_HH-HV_no_cleaning.png` | HH-HV result, no cleaning (real) | log.md |
-| `15_final_results.png` | final results: IoU and F1, all channels, with / without cleaning | 7 |
-| `16_opencv_median_blur.png` | median blur (synthetic) | 8.1 |
-| `17_opencv_otsu_threshold.png` | Otsu threshold, easy vs hard case (synthetic) | 8.2 |
-
-"Synthetic" means a small made-up example drawn to explain the idea. "Real" means a picture from your SAR data.
+- Results review and documentation rewrite: 02-03/12/2026
 
 ---
 
