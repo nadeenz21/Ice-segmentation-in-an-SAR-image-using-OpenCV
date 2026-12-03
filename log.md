@@ -61,18 +61,21 @@ The channel is therefore the most important choice in this project.
 The pictures below are the runs with cleaning (white = ice).
 
 **1. What we see (observation from the figures).**
+ HV: the predicted ice (middle) follows the curved ice edge of the expert ice (right).*
+![HV with cleaning]
+<img width="1485" height="240" alt="10_result_HV_with_cleaning" src="https://github.com/user-attachments/assets/f5bb4a45-1aa9-47e1-8c9c-119d4c4d09e6" />
 
-![HV with cleaning](images/10_result_HV_with_cleaning.png)
 
-*Picture file: `images/10_result_HV_with_cleaning.png`. HV: the predicted ice (middle) follows the curved ice edge of the expert ice (right).*
+ HH: the ice on the right is found, but a large white area also appears on the left, where the experts say water.*
 
-![HH with cleaning](images/09_result_HH_with_cleaning.png)
+![HH with cleaning]
+<img width="1485" height="240" alt="09_result_HH_with_cleaning" src="https://github.com/user-attachments/assets/94c517b9-29b8-4e1b-83af-ef28e91fc4fd" />
 
-*Picture file: `images/09_result_HH_with_cleaning.png`. HH: the ice on the right is found, but a large white area also appears on the left, where the experts say water.*
+HH-HV (ice = dark): the predicted ice covers a much larger part of the image than the expert ice.
 
-![HH-HV with cleaning](images/11_result_HH-HV_with_cleaning.png)
+![HH-HV with cleaning]
+<img width="1485" height="240" alt="11_result_HH-HV_with_cleaning" src="https://github.com/user-attachments/assets/c98f6bd6-900d-4287-8917-5ff8c42a78e3" />
 
-*Picture file: `images/11_result_HH-HV_with_cleaning.png`. HH-HV (ice = dark): the predicted ice covers a much larger part of the image than the expert ice.*
 
 - **HV:** the errors are small: a thin speckled strip at the left image edge (false positive), and some expert ice that is dark in the image (false negative).
 - **HH and HH-HV:** the dominant error is a very large region of open water marked as ice (false positives).
@@ -83,13 +86,11 @@ and ice form two separate groups. In HV, open water stays dark, so the groups ar
 (bright on the left, darker on the right), so bright water on the left has the same grey level as ice and cannot be separated by one threshold.
 The synthetic picture below reproduces exactly this: row 1 is the HV-like case, row 2 is the HH-like case.
 
-![Otsu easy and hard case](images/17_opencv_otsu_threshold.png)
+![Otsu easy and hard case]
+<img width="1808" height="1023" alt="17_opencv_otsu_threshold" src="https://github.com/user-attachments/assets/ee94efc9-d10d-415f-9ccc-b1e270d98fd3" />
 
-*Picture file: `images/17_opencv_otsu_threshold.png`. Synthetic illustration (not your data). Row 1: two clear groups, perfect split. Row 2: a brightness gradient, the threshold marks bright water as ice.*
 
-**3. Why the radar might behave like this (literature, not verified here).** Wind-roughened open water can look like ice in HH but stays darker in HV [2],
-and backscatter changes with incidence angle and wind [1]. This fits what we see (a left-to-right gradient in HH over water, a clean contrast in HV).
-This project did not measure incidence angle or wind, so this part is a plausible explanation, not a proof.
+Synthetic illustration (not my data). Row 1: two clear groups, perfect split. Row 2: a brightness gradient, the threshold marks bright water as ice.
 
 ### HH-HV: why is ice the dark side?
 
@@ -111,9 +112,11 @@ Its mask still follows the left-to-right gradient, so it over-predicts ice and g
 - **The direction (ice = bright or dark) did not change** with cleaning, and the **ranking did not change**.
 - **Verdict: cleaning is slightly better, but it is a minor improvement, not a reason to prefer one channel.**
 
-![IoU and F1 chart](images/15_final_results.png)
+![IoU and F1 chart]
+<img width="1665" height="665" alt="15_final_results" src="https://github.com/user-attachments/assets/2d3a482a-2169-423e-b415-4925c399e4e6" />
 
-*Picture file: `images/15_final_results.png`. Light bar = without cleaning, dark bar = with cleaning.*
+
+light bar = without cleaning, dark bar = with cleaning.*
 
 ### Why the gain is small and why HV gains the most
 
@@ -125,17 +128,20 @@ Its mask still follows the left-to-right gradient, so it over-predicts ice and g
 
 Compare the same channel without and with cleaning (they look almost identical, which agrees with the small numbers):
 
-![HV without cleaning](images/13_result_HV_no_cleaning.png)
+![HV without cleaning]
+<img width="1800" height="600" alt="13_result_HV_no_cleaning" src="https://github.com/user-attachments/assets/7ad7d649-c6f7-435a-9dd4-c8a11cd876e3" />
 
-*Picture file: `images/13_result_HV_no_cleaning.png`. HV without cleaning. Compare with `images/10_result_HV_with_cleaning.png` above.*
 
-![HH without cleaning](images/12_result_HH_no_cleaning.png)
 
-*Picture file: `images/12_result_HH_no_cleaning.png`. HH without cleaning. Compare with `images/09_result_HH_with_cleaning.png` above.*
+![HH without cleaning]
+<img width="1800" height="600" alt="12_result_HH_no_cleaning" src="https://github.com/user-attachments/assets/1ac98b0c-c6b9-4d31-a948-f46db05dbadd" />
 
-![HH-HV without cleaning](images/14_result_HH-HV_no_cleaning.png)
 
-*Picture file: `images/14_result_HH-HV_no_cleaning.png`. HH-HV without cleaning. Compare with `images/11_result_HH-HV_with_cleaning.png` above.*
+
+![HH-HV without cleaning]
+<img width="1800" height="600" alt="14_result_HH-HV_no_cleaning" src="https://github.com/user-attachments/assets/6e79d13a-d1db-4a49-87d8-5b4db16667fb" />
+
+
 
 ## 1.5 Both comparisons together
 
