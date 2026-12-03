@@ -42,8 +42,6 @@ Terms (SAR, HH / HV, polygon, CT, IoU, F1, morphology) are explained in `README.
 | HV minus HH-HV | +0.3729 | HV is 1.90 times HH-HV | +0.2946 |
 | HH-HV minus HH | +0.0453 | 1.12 times | +0.0467 |
 
-Without cleaning the picture is the same: HV minus HH = +0.4070, HV minus HH-HV = +0.3658, HH-HV minus HH = +0.0412.
-
 **Ranking (same in both settings, same in IoU and F1): HV >> HH-HV > HH.**
 
 | Channel | IoU (with cleaning) | Verdict |
