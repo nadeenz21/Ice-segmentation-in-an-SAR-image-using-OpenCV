@@ -31,7 +31,6 @@ Terms (SAR, HH / HV, polygon, CT, IoU, F1, morphology) are explained in `README.
 | **HV** | bright | 0.7769 | **0.7884** | 0.8744 | **0.8817** |
 | HH-HV | dark | 0.4111 | 0.4155 | 0.5826 | 0.5871 |
 
-Check: `F1 = 2*IoU / (1 + IoU)` holds for every row, up to rounding in the 4th decimal.
 
 ## 1.3 Comparison 1: which channel is better?
 
